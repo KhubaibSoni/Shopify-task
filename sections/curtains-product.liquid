@@ -1,0 +1,332 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{{ 'product-curtains.css' | asset_url | stylesheet_tag }}
+
+<div class="curtains-product section-{{ section.id }}-padding" id="CurtainsProduct-{{ section.id }}">
+  <div class="curtains-product__container">
+    <div class="curtains-product__media">
+      <div class="curtains-product__image-wrapper">
+        <div class="curtain-badge">Premium Selection</div>
+        <img
+          src="{{ product.featured_image | image_url: width: 1200 }}"
+          alt="{{ product.title | escape }}"
+          class="curtains-product__main-image"
+          id="CurtainsMainImage"
+          width="1200"
+          height="1500"
+          loading="lazy"
+        >
+      </div>
+      {% if product.images.size > 1 %}
+        <div class="curtains-product__thumbnails">
+          {% for image in product.images %}
+            <div class="curtains-product__thumbnail {% if forloop.first %}active{% endif %}">
+              <img
+                src="{{ image | image_url: width: 200 }}"
+                alt="{{ image.alt | default: product.title | escape }}"
+                class="curtains-product__thumbnail-image"
+                width="100"
+                height="125"
+                loading="lazy"
+                data-image="{{ image | image_url: width: 1200 }}"
+              >
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="curtains-product__info">
+      <div class="curtains-product__header">
+        <div class="curtains-product__title">
+          <h1>{{ product.title }}</h1>
+        </div>
+
+        <div class="curtains-product__price" id="CurtainsPrice">
+          {{ product.selected_or_first_available_variant.price | money }}
+        </div>
+      </div>
+
+      <div class="curtains-product__description">
+        {{ product.description }}
+      </div>
+
+      {%- assign product_form_id = 'product-form-' | append: section.id -%}
+
+      {% assign width_map = product.metafields.custom.mappings  %}
+
+
+  
+
+
+   
+  <div class="curtain-custom-dropdown">
+    <label class="curtain-variant-label" for="CurtainWidth">Width</label>
+    <div class="curtain-select-wrapper">
+      <select id="CurtainWidth" name="properties[Width]" form="{{ product_form_id }}">
+        
+        {% for width in width_map.value %}
+      
+          <option value="{{ width[0] | escape }} cm">{{ width[0] }} cm</option>
+        {% endfor %}
+      </select>
+      {% render 'icon-caret' %}
+    </div>
+  </div>
+
+
+      <div class="curtains-product__variants">
+        {%- for option in product.options_with_values -%}
+          {%- if option.name == 'Fabric Panels' -%}{%- continue -%}{%- endif -%}
+          <div class="curtain-variant-group">
+            <label class="curtain-variant-label">{{ option.name }}</label>
+            <div class="curtain-variant-options" data-option-index="{{ forloop.index0 }}">
+              {%- for value in option.values -%}
+                <button 
+                  class="curtain-variant-option {% if option.selected_value == value %}selected{% endif %}"
+                  data-value="{{ value | escape }}"
+                >
+                  {{ value }}
+                </button>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <div class="curtains-product__add-to-cart">
+        <product-form class="product-form">
+          <div class="product-form__error-message-wrapper" role="alert" hidden>
+            <svg aria-hidden="true" focusable="false" class="icon icon-error" viewBox="0 0 13 13">
+              <circle cx="6.5" cy="6.50049" r="5.5" stroke="white" stroke-width="2"/>
+              <circle cx="6.5" cy="6.5" r="5.5" fill="#EB001B" stroke="#EB001B" stroke-width="0.7"/>
+              <path d="M5.87413 3.52832L5.97439 7.57216H7.02713L7.12739 3.52832H5.87413ZM6.50076 9.66091C6.88091 9.66091 7.18169 9.37267 7.18169 9.00504C7.18169 8.63742 6.88091 8.34917 6.50076 8.34917C6.12061 8.34917 5.81982 8.63742 5.81982 9.00504C5.81982 9.37267 6.12061 9.66091 6.50076 9.66091Z" fill="white"/>
+              <path d="M5.87413 3.17832H5.51535L5.52424 3.537L5.6245 7.58083L5.63296 7.92216H5.97439H7.02713H7.36856L7.37702 7.58083L7.47728 3.537L7.48617 3.17832H7.12739H5.87413ZM6.50076 10.0109C7.06121 10.0109 7.53169 9.54042 7.53169 8.98001C7.53169 8.41959 7.06121 7.94917 6.50076 7.94917C5.94031 7.94917 5.46982 8.41959 5.46982 8.98001C5.46982 9.54042 5.94031 10.0109 6.50076 10.0109Z" fill="white" stroke="#EB001B" stroke-width="0.7">
+            </svg>
+            <span class="product-form__error-message"></span>
+          </div>
+
+          {%- form 'product', product, id: product_form_id, class: 'form', data-type: 'add-to-cart-form' -%}
+            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" id="CurtainsVariantId">
+            <div class="product-form__buttons">
+              <button
+                type="submit"
+                name="add"
+                class="curtains-atc-button"
+                {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+                id="CurtainsAddToCart"
+              >
+                <span>
+                  {%- if product.selected_or_first_available_variant.available -%}
+                    Add to Cart
+                  {%- else -%}
+                    Sold Out
+                  {%- endif -%}
+                </span>
+                <div class="loading-overlay__spinner hidden">
+                  <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                    <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+                  </svg>
+                </div>
+              </button>
+            </div>
+          {%- endform -%}
+        </product-form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    
+    const productData = {{ product | json }};
+    const container = document.getElementById('CurtainsProduct-{{ section.id }}');
+    const variantIdInput = document.getElementById('CurtainsVariantId');
+    const priceDisplay = document.getElementById('CurtainsPrice');
+    const atcButton = document.getElementById('CurtainsAddToCart');
+    const mainImage = document.getElementById('CurtainsMainImage');
+
+    const mappings = {{ product.metafields.custom.mappings  }} || {};
+    const widthDropdown = document.getElementById('CurtainWidth');
+    
+    // Find the index for 'Fabric Panels' option
+    const fabricPanelsIndex = productData.options.findIndex(opt => opt === 'Fabric Panels');
+    console.log(fabricPanelsIndex , "fabric Panel" , productData)
+
+    const variantButtons = container.querySelectorAll('.curtain-variant-option');
+    const thumbnails = container.querySelectorAll('.curtains-product__thumbnail');
+
+    let currentMappedPanels = 1;
+
+    function updateVariant() {
+      // Map option values by their real index in the product options
+      const selections = {};
+      
+      // Get visible selections from buttons
+      container.querySelectorAll('.curtain-variant-options').forEach(group => {
+        const optionIndex = parseInt(group.dataset.optionIndex);
+        const selected = group.querySelector('.curtain-variant-option.selected');
+        if (selected) {
+          selections[optionIndex] = selected.dataset.value;
+        }
+      });
+
+      // Get hidden Fabric Panels selection from mapping if available
+      if (widthDropdown) {
+        const rawWidth = widthDropdown.value;
+        // Normalize "40 cm" or "40cm" to "40"
+        const normalizedWidth = rawWidth.split(' ')[0].replace(/cm/gi, '').trim();
+        
+        let mappedPanels = null;
+        if (mappings[normalizedWidth]) {
+           mappedPanels = mappings[normalizedWidth];
+           console.log(mappedPanels, normalizedWidth , "Mapping kdey")
+        } else {
+          // Fallback search
+          for (const key in mappings) {
+            
+            if (key.toString().replace(/[\s\cm]/gi, '') === normalizedWidth) {
+              mappedPanels = mappings[key];
+              break;
+            }
+          }
+        }
+        
+        if (mappedPanels) {
+          currentMappedPanels = parseFloat(mappedPanels);
+          if (fabricPanelsIndex !== -1) {
+            const panelCount = parseInt(mappedPanels);
+            const availablePanelOptions = [...new Set(productData.variants.map(v => v.options[fabricPanelsIndex]))];
+            const matchedPanelOption = availablePanelOptions.find(opt => opt && opt.startsWith(panelCount.toString()));
+            selections[fabricPanelsIndex] = matchedPanelOption || mappedPanels.toString().trim();
+          }
+        }
+      }
+
+      const matchedVariant = productData.variants.find(variant => {
+        return Object.keys(selections).every(index => {
+          return variant.options[index] === selections[index];
+        });
+      });
+
+      if (matchedVariant) {
+        variantIdInput.value = matchedVariant.id;
+        
+        // Final Price Calculation
+        // If 'Fabric Panels' were already mapped into a variant option, use the variant's total price
+        // Otherwise, manually calculate (Variant Price * Panels)
+        let finalPrice = matchedVariant.price;
+        if (fabricPanelsIndex === -1 && currentMappedPanels > 1) {
+          finalPrice = matchedVariant.price * currentMappedPanels;
+        }
+        
+        priceDisplay.textContent = formatMoney(finalPrice);
+        
+        if (matchedVariant.available) {
+          atcButton.disabled = false;
+          atcButton.querySelector('span').textContent = 'Add to Cart';
+        } else {
+          atcButton.disabled = true;
+          atcButton.querySelector('span').textContent = 'Sold Out';
+        }
+
+        if (matchedVariant.featured_image) {
+           const newImage = matchedVariant.featured_image.src.replace('.jpg', '_1200x.jpg').replace('.png', '_1200x.png');
+           if (mainImage.src !== newImage) {
+             mainImage.style.opacity = '0';
+             setTimeout(() => {
+               mainImage.src = newImage;
+               mainImage.style.opacity = '1';
+             }, 300);
+           }
+        }
+      } else {
+        atcButton.disabled = true;
+        atcButton.querySelector('span').textContent = 'Unavailable';
+      }
+    }
+
+    thumbnails.forEach(thumbContainer => {
+      const thumb = thumbContainer.querySelector('img');
+      thumbContainer.addEventListener('click', () => {
+        mainImage.style.opacity = '0';
+        setTimeout(() => {
+          mainImage.src = thumb.dataset.image;
+          mainImage.style.opacity = '1';
+        }, 300);
+        
+        thumbnails.forEach(t => t.classList.remove('active'));
+        thumbContainer.classList.add('active');
+      });
+    });
+
+    variantButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const group = button.closest('.curtain-variant-options');
+        group.querySelectorAll('.curtain-variant-option').forEach(btn => btn.classList.remove('selected'));
+        button.classList.add('selected');
+
+        updateVariant();
+      });
+    });
+
+    if (widthDropdown) {
+      widthDropdown.addEventListener('change', updateVariant);
+    }
+
+    // Initialize the state
+    updateVariant();
+
+    function formatMoney(cents) {
+      const format = "{{ shop.money_format }}";
+      const value = (cents / 100).toFixed(2);
+      return format.replace(/\{\{\s*amount\s*\}\}/, value).replace(/\{\{\s*amount_no_decimals\s*\}\}/, Math.round(value));
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Curtains Product Section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Curtains Product Details"
+    }
+  ]
+}
+{% endschema %}
